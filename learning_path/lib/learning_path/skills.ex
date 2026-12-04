@@ -42,7 +42,14 @@ defmodule LearningPath.Skills do
       |> File.read!()
       |> Jason.decode!()
       |> Enum.map(fn %{"id" => id, "name" => name, "parent_id" => parent_id} ->
-        %{id: id, name: name, parent_id: parent_id, custom: false, inserted_at: now, updated_at: now}
+        %{
+          id: id,
+          name: name,
+          parent_id: parent_id,
+          custom: false,
+          inserted_at: now,
+          updated_at: now
+        }
       end)
 
     Repo.insert_all(Skill, rows,

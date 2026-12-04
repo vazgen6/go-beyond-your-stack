@@ -24,7 +24,8 @@ defmodule LearningPath.Fixtures do
     profile = profile_fixture()
 
     for {name, level} <- skills do
-      {:ok, _} = Profiles.put_skill(profile, %{skill_id: skill_id(graph, name), level: level, years: 2})
+      {:ok, _} =
+        Profiles.put_skill(profile, %{skill_id: skill_id(graph, name), level: level, years: 2})
     end
 
     {:ok, profile} = Goals.set_goal(profile, goal)

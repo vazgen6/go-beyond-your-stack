@@ -47,11 +47,20 @@ defmodule LearningPath.PathsTest do
     {:ok, _, :completed} = Paths.complete_step(ctx.profile, typescript)
 
     {:ok, profile} =
-      Goals.set_goal(ctx.profile, %{goal_kind: :stack, goal_skill_id: skill_id(ctx.graph, "Next.js")})
+      Goals.set_goal(ctx.profile, %{
+        goal_kind: :stack,
+        goal_skill_id: skill_id(ctx.graph, "Next.js")
+      })
 
     {:ok, changes} = Paths.sync(profile)
 
-    assert changes == %{added: ["Node.js", "Next.js"], removed: ["Angular"], satisfied: [], kept_done: 1}
+    assert changes == %{
+             added: ["Node.js", "Next.js"],
+             removed: ["Angular"],
+             satisfied: [],
+             kept_done: 1
+           }
+
     assert step_names(profile) == ["TypeScript", "Node.js", "Next.js"]
     assert [%{kind: :replanned, summary: summary} | _] = Paths.list_events(profile)
     assert summary =~ "Your 1 completed steps are kept"
@@ -59,7 +68,11 @@ defmodule LearningPath.PathsTest do
 
   test "raising a skill in the profile marks its step done", ctx do
     {:ok, _} =
-      Profiles.put_skill(ctx.profile, %{skill_id: skill_id(ctx.graph, "TypeScript"), level: 3, years: 1})
+      Profiles.put_skill(ctx.profile, %{
+        skill_id: skill_id(ctx.graph, "TypeScript"),
+        level: 3,
+        years: 1
+      })
 
     assert {:ok, %{satisfied: ["TypeScript"]}} = Paths.sync(ctx.profile)
     assert [%{status: :done}, %{status: :todo}] = Paths.list_steps(ctx.profile)

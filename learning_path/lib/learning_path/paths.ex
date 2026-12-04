@@ -45,7 +45,11 @@ defmodule LearningPath.Paths do
   @spec next_step([Step.t()]) :: Step.t() | nil
   def next_step(steps), do: Enum.find(steps, &(not Step.done?(&1)))
 
-  @spec progress([Step.t()]) :: %{done: non_neg_integer(), total: non_neg_integer(), percent: 0..100}
+  @spec progress([Step.t()]) :: %{
+          done: non_neg_integer(),
+          total: non_neg_integer(),
+          percent: 0..100
+        }
   def progress(steps) do
     done = Enum.count(steps, &Step.done?/1)
     total = length(steps)
@@ -160,26 +164,26 @@ defmodule LearningPath.Paths do
   defp save_transition(changeset, profile, before) do
     {:ok, {step, transition}} =
       Repo.transaction(fn ->
-      step = Repo.update!(changeset)
+        step = Repo.update!(changeset)
 
-      transition =
-        case {before.status, step.status} do
-          {:todo, :done} ->
-            {:ok, _} = Profiles.raise_skill_level(profile, step.skill_id, step.target_level)
-            record!(profile, :completed, "Completed #{before.skill.name}.")
-            :completed
+        transition =
+          case {before.status, step.status} do
+            {:todo, :done} ->
+              {:ok, _} = Profiles.raise_skill_level(profile, step.skill_id, step.target_level)
+              record!(profile, :completed, "Completed #{before.skill.name}.")
+              :completed
 
-          {:done, :todo} ->
-            :ok = Profiles.set_skill_level(profile, step.skill_id, step.from_level)
-            record!(profile, :reopened, "Reopened #{before.skill.name}.")
-            :reopened
+            {:done, :todo} ->
+              :ok = Profiles.set_skill_level(profile, step.skill_id, step.from_level)
+              record!(profile, :reopened, "Reopened #{before.skill.name}.")
+              :reopened
 
-          _ ->
-            :progress
-        end
+            _ ->
+              :progress
+          end
 
-      {%{step | skill: before.skill}, transition}
-    end)
+        {%{step | skill: before.skill}, transition}
+      end)
 
     {:ok, step, transition}
   end

@@ -29,7 +29,9 @@ defmodule LearningPath.Goals.Requirements do
         []
 
       role ->
-        for {name, level} <- role.skills, skill = Graph.find_by_name(graph, name), do: {skill.id, level}
+        for {name, level} <- role.skills,
+            skill = Graph.find_by_name(graph, name),
+            do: {skill.id, level}
     end
   end
 
@@ -77,7 +79,12 @@ defmodule LearningPath.Goals.Requirements do
             }
           end)
 
-        goal = %{skill_id: skill_id, target_level: level, origin: :goal, reason: "named by the goal"}
+        goal = %{
+          skill_id: skill_id,
+          target_level: level,
+          origin: :goal,
+          reason: "named by the goal"
+        }
 
         Enum.reduce(prerequisites ++ [goal], acc, &merge/2)
       end)

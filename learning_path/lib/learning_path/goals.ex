@@ -104,7 +104,8 @@ defmodule LearningPath.Goals do
     existing = Map.new(list_requirements(%Profile{id: profile_id}), &{&1.skill_id, &1})
 
     Repo.transaction(fn ->
-      for ancestor_id <- Graph.ancestors(graph, skill_id), not Map.has_key?(existing, ancestor_id) do
+      for ancestor_id <- Graph.ancestors(graph, skill_id),
+          not Map.has_key?(existing, ancestor_id) do
         insert_requirement!(profile_id, %{
           skill_id: ancestor_id,
           target_level: 2,
@@ -137,7 +138,8 @@ defmodule LearningPath.Goals do
   end
 
   @doc "Removes a skill from the goal. Generated ones are excluded so they stay removed."
-  def remove_requirement(%Requirement{origin: :manual} = requirement), do: Repo.delete(requirement)
+  def remove_requirement(%Requirement{origin: :manual} = requirement),
+    do: Repo.delete(requirement)
 
   def remove_requirement(%Requirement{} = requirement),
     do: requirement |> Ecto.Changeset.change(excluded: true) |> Repo.update()
@@ -152,7 +154,11 @@ defmodule LearningPath.Goals do
   Gap analysis: which required skills are missing or below target, which are
   already covered by the profile (and can be skipped), and which the user removed.
   """
-  @spec gap(Profile.t()) :: %{missing: [GapItem.t()], covered: [GapItem.t()], excluded: [GapItem.t()]}
+  @spec gap(Profile.t()) :: %{
+          missing: [GapItem.t()],
+          covered: [GapItem.t()],
+          excluded: [GapItem.t()]
+        }
   def gap(%Profile{} = profile) do
     analyse(list_requirements(profile), Profiles.levels(profile))
   end

@@ -76,8 +76,11 @@ defmodule LearningPath.GoalsTest do
     test "splits requirements into missing, covered and excluded", %{graph: graph} do
       profile = profile_fixture()
 
-      {:ok, _} = Profiles.put_skill(profile, %{skill_id: skill_id(graph, "JavaScript"), level: 4, years: 5})
-      {:ok, _} = Profiles.put_skill(profile, %{skill_id: skill_id(graph, "TypeScript"), level: 1, years: 1})
+      {:ok, _} =
+        Profiles.put_skill(profile, %{skill_id: skill_id(graph, "JavaScript"), level: 4, years: 5})
+
+      {:ok, _} =
+        Profiles.put_skill(profile, %{skill_id: skill_id(graph, "TypeScript"), level: 1, years: 1})
 
       {:ok, profile} =
         Goals.set_goal(profile, %{goal_kind: :stack, goal_skill_id: skill_id(graph, "Angular")})
@@ -85,6 +88,7 @@ defmodule LearningPath.GoalsTest do
       %{missing: missing, covered: covered} = Goals.gap(profile)
 
       assert Enum.map(covered, & &1.skill.name) == ["JavaScript"]
+
       assert Enum.map(missing, &{&1.skill.name, &1.current_level, &1.target_level}) ==
                [{"TypeScript", 1, 2}, {"Angular", 0, 3}]
     end
