@@ -127,6 +127,30 @@ The first command should list the commits for that decision. The second should s
 - **Commits:**
 - **Looking back:**
 
+### D8. The LLM argues, the skill graph decides
+
+- **When:** day 1
+- **Area:** agent setup
+- **Context:** an agent that reorders the path can be confidently wrong, for example by agreeing to put Angular before TypeScript.
+- **Options considered:** trust the model's order; ask it for free text and parse the order out; force a structured tool call and validate it.
+- **Choice:** a forced `respond` tool call (verdict, reply, `proposed_order`). Every proposed order goes through `Referee.settle/3`, which maps it to the closest order the graph allows and appends a visible correction when it overrides the model. Proposals stay pending until the user applies them, and they go stale if the path changes in the meantime.
+- **Why:** the argument comes from the LLM, but the rules are deterministic and tested. The user always sees when the model was overruled. The prompt includes the developer's skills, years of experience, goal and the hard prerequisite pairs, so the model argues about this particular developer.
+- **Agent's role:** the agent wrote a test where a stubbed model proposes an invalid order. It failed at first: the order was silently reset and the model's "Sure!" was left uncorrected. That led to the correction note.
+- **Commits:**
+- **Looking back:**
+
+### D9. A rule-based coach answers whenever the LLM fails
+
+- **When:** day 1
+- **Area:** agent setup
+- **Context:** the judges test what happens when an LLM call fails: no key, timeouts, 5xx errors, rate limits, malformed output.
+- **Options considered:** show an error and disable the chat; retry until it works; answer with a rule-based referee.
+- **Choice:** `Req` with a timeout and retries on transient failures. Any `{:error, _}` result, including a malformed tool call, falls back to `Referee.respond/3`. The referee parses "X before Y", "X first" and "X later", agrees, refuses or offers a compromise using the graph, and explains a step's position. Each reply stores its `source` and the error, so the UI can show "rules: API error 529". An offline toggle simulates an outage for the demo.
+- **Why:** the feature degrades to a smaller version of itself instead of a dead end. Tests use `Req.Test` stubs for every failure mode, so nothing in the suite calls the network.
+- **Agent's role:** the agent proposed the fallback grammar. I asked for the offline toggle so the failure can be shown on screen in the video.
+- **Commits:**
+- **Looking back:**
+
 ---
 
 Copy the block below once per decision.

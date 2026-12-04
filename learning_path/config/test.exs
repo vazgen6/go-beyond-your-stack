@@ -17,8 +17,15 @@ config :learning_path, LearningPathWeb.Endpoint,
   secret_key_base: "vGjOcIvTXGIEWfUZG7Jt9jCSEtjdGsJyzq+tgX4Fttn6Vnm1QrTmbjmahXZoydPO",
   server: false
 
-# Print only warnings and errors during test
-config :logger, level: :warning
+# Never call the real API in tests: requests go to Req.Test stubs, and there is
+# no key unless a test passes one.
+config :learning_path, LearningPath.LLM.Anthropic,
+  api_key: nil,
+  max_retries: 0,
+  req_options: [plug: {Req.Test, LearningPath.LLM.Anthropic}]
+
+# Print only errors during test; the coach logs a warning on every fallback
+config :logger, level: :error
 
 # Initialize plugs at runtime for faster test compilation
 config :phoenix, :plug_init_mode, :runtime

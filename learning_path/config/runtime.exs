@@ -23,6 +23,13 @@ end
 config :learning_path, LearningPathWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
+# The coach's LLM. Without a key the app still works: the rule-based referee answers.
+if config_env() != :test do
+  config :learning_path, LearningPath.LLM.Anthropic,
+    api_key: System.get_env("ANTHROPIC_API_KEY"),
+    model: System.get_env("ANTHROPIC_MODEL")
+end
+
 if config_env() == :dev do
   # Reload browser tabs when matching files change.
   config :learning_path, LearningPathWeb.Endpoint,
