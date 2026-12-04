@@ -1,75 +1,63 @@
-# Go beyond your stack  
+# Learning Path
 
-**Build learning paths in an unfamiliar stack**
+A service that takes a developer's current skills and a goal (a role, a project or a new stack) and returns a personal learning path they can work through step by step. A coach argues with you about the order of the steps, and the skill graph has the final word.
 
-This repo contains the info to get you started with this challenge and submit your solution.
+**Stack:** Elixir 1.20 / OTP 29, Phoenix 1.8 with LiveView, Ecto with SQLite, `Req` for the Anthropic API.
 
-Questions go to the [#hackathon-2026](https://proxify.slack.com/archives/C0CM2646JDD) channel in the network Slack.
+Built for the "Go beyond your stack" challenge; the brief is in [`docs/CHALLENGE.md`](docs/CHALLENGE.md) and the decision log in [`.worklog/README.md`](.worklog/README.md).
 
-## Your distance and stacks
+## Run it locally
 
-Your distance (close, medium, or far) and available stacks are on your dashboard in the Proxify Hackathons app. Pick one stack for your solution and start building with it.
+You need Elixir 1.17 or newer with Erlang/OTP. On Manjaro or Arch: `sudo pacman -S elixir erlang`.
 
-## In this repo
+```bash
+cd learning_path
+mix setup                      # deps, database, skill graph import, assets
+mix run priv/repo/demo.exs     # optional: a demo developer moving from frontend to backend
+mix phx.server                 # http://localhost:4000
+```
 
-- **`README.md`**: the one you and your agents are reading now.
-- **`skills.json`:** the skill graph, a simplified version of Proxify's skill taxonomy.
-- **`.worklog/README.md`:** the work log template.
-- **`STACK_TIERS.md`:** the stack tiers table, showing the stacks in each distance for every home stack.
+The coach uses Claude when a key is set, and the rule-based referee otherwise:
 
-Clone this repo, then copy these files into your own new repository and build there. You can't push to this one. Your first commit in your own repository comes after kick-off.
+```bash
+export ANTHROPIC_API_KEY=...              # never commit this; it is only read at runtime
+export ANTHROPIC_MODEL=claude-sonnet-4-5  # optional, this is the default
+```
 
-## What you need
+Everything except the LLM's wording works without a key.
 
-You need git and a coding agent signed in with your own account.
+Tests: `mix test` runs 58 tests and never calls the network; the API is stubbed with `Req.Test`. Run `mix precommit` before committing: it compiles with warnings as errors, formats the code and runs the tests.
 
-**Never keep a secret.** No keys, tokens or `.env` values in your repo, your logs or the data your service stores.
+## The five capabilities
 
-## The five core capabilities of your solution
+| Capability | Where | How |
+|---|---|---|
+| Skill profile | *Skills & goal* tab | Skills with level (1–5) and years, years of experience, and a goal: a curated role, a single stack, or a free-text project. Custom skills can be added to the graph. |
+| Gap analysis | *Gap* tab | Starts from `skills.json`: goal skills plus their ancestors (a parent is learned first). Shows what's missing, what's already covered and skipped, and what you removed. Skills can be added (their prerequisites come along) or removed (the removal survives goal changes). |
+| Learning path | *Path & coach* tab | One step per missing skill, ordered so prerequisites come first, each with 2–4 checkpoints. |
+| Progress check | *Path & coach* tab | Ticking the last checkpoint completes the step, raises the skill in your profile, and names the next step. When the goal or the profile changes, the path is re-synced: completed steps are kept, your agreed order is kept, and the change is logged in *Path history*. |
+| Agent feature | Coach panel | Argue about the order ("Docker before TypeScript", "Kubernetes first", "why Redis?"). Claude replies with a verdict (agrees, pushes back, compromise or explains) and may propose an order, which you apply or dismiss. |
 
-All five core capabilities must be shown working on screen in your demo.
+## How the agent stays honest
 
-| Capability | It must |
-|---|---|
-| Skill profile | Store skills, levels, experience and goal (a role, a project or a new stack) of users. |
-| Gap analysis | List the skills missing for the goal, starting from the skill graph. Additional skills can be added or removed. |
-| Learning path | Show the path to achieve the missing skills. |
-| Progress check | Tell when a step is done, what comes next, and what happens if the path changes. |
-| Agent feature | Show how the use of LLM/agent changes the experience. |
+- **The model argues, the graph decides.** Claude must answer through a forced `respond` tool call. Any order it proposes goes through `Coach.Referee.settle/3`, which maps it to the closest order the skill graph allows. When the model is overruled, the reply says so ("Checked against the skill graph: Angular after TypeScript is required…").
+- **Failure is a smaller version of the feature.** A missing key, a timeout, a 5xx error, a rate limit or a malformed tool call all fall back to the rule-based referee, which parses simple move requests and agrees, refuses or offers a compromise from the graph. Every reply shows where it came from: "via Claude", or "via rules · API error 529: Overloaded".
+- **Outage on demand.** With a key set, the *Simulate outage* toggle in the coach panel shows the fallback live.
+- **Non-blocking.** The call runs in LiveView `start_async/3`, with Req timeouts and retries on transient failures. If the task itself crashes, the rules answer instead.
 
-Judges score every entry the same way. Your video must show the five core capabilities working. Then we score how idiomatic your code is in the stack you built in, and how well your agent feature works, including when an LLM call fails.
+## Layout
 
-## Extensions
+```
+learning_path/lib/learning_path/
+  skills/       graph import, pure Graph traversal
+  profiles/     profiles and their skills
+  goals/        roles, requirement builder, skill detection, gap analysis
+  paths/        steps, checkpoints, Planner (topological sort), sync
+  coach/        prompt, Referee (rules), messages
+  llm/          Anthropic client
+learning_path/lib/learning_path_web/live/   ProfileLive, GapLive, PathLive
+```
 
-Done with the five core capabilities? Go further with features of your own, and show each one in your video. Extensions don't add points, but if two shortlisted entries are tied, the one with more extensions wins.
+## Agent files
 
-## Interface and running it
-
-- Any interface works: API, command line or UI.
-- Your README explains how to run it locally.
-
-## Submission checklist
-
-| Item | What we need |
-|---|---|
-| Repository | A link to your code in your own public repository. |
-| README | Names the stack you built in and explains how to run the service locally. |
-| Stack | The stack you built in, entered in the submission form. |
-| Demo video | Up to 3 minutes, screen recording only. All five core capabilities running on screen. Host it anywhere (YouTube, Vimeo, Loom) and send the link. |
-| Decision log | Your main decisions and why you made them. Use the template, keep it under 200 lines, and be kind to the humans that will read it. |
-| Agent files | Your agent configuration as it lives in your repo (for example AGENTS.md, hooks, plugins, a `.claude` folder), plus any session logs your tool keeps. There's no set format. Remove paths, emails and account IDs from your logs before you submit. |
-| Git history | Keep it as it is: don't squash, rebase or force-push. |
-
-If your tool keeps no session logs, you can still submit your solution. The downside is that your agentic engineering practice will not be reviewed.
-
-## Where to submit
-
-Submit using the challenge page in the Proxify Hackathons app, **before Wed 9 Dec, 09:00 CET**. Results come on Mon 14 Dec, 12:00 CET.
-
-## Rules reminder
-
-- Solo.
-- No client code or client data in your repo, your video or your examples.
-- Your first commit comes after kick-off. Public templates, generators, libraries, plugins, and skills are fine; your own earlier code isn't, unless it's a public plugin or skill you wrote that other people already use.
-- Build in one of the stacks that was assigned based on your distance tier. Solutions built in a different stack are discarded.
-- Deadline: Wed 9 Dec, 09:00 CET.
+[`AGENTS.md`](AGENTS.md) holds the repo rules for coding agents; [`learning_path/AGENTS.md`](learning_path/AGENTS.md) holds the Phoenix-generated Elixir, LiveView and Ecto guidelines the agent follows. [`PRODUCT.md`](PRODUCT.md) is the product brief used for UI work.
