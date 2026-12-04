@@ -151,6 +151,18 @@ The first command should list the commits for that decision. The second should s
 - **Commits:**
 - **Looking back:**
 
+### D10. Three LiveView screens, with the coach running in `start_async`
+
+- **When:** day 1
+- **Area:** interface
+- **Context:** the demo has to show five capabilities in 3 minutes, and an LLM call can take seconds or fail.
+- **Options considered:** a JSON API plus a CLI; a single-page dashboard; three LiveViews (skills and goal, gap, path and coach) sharing a header.
+- **Choice:** three LiveViews, one for each part of the story. The coach call runs in `start_async/3`, so the page stays responsive. If the task crashes, `handle_async` answers with the rules and shows a flash. Coach messages are a LiveView stream. Every change to the path flashes what happened ("Added X. Your 1 completed steps are kept.").
+- **Why:** it maps one-to-one onto the demo script, and `start_async` is the idiomatic OTP way to keep a slow external call from blocking the UI. Trade-off: no public API. That could be an extension.
+- **Agent's role:** the agent built the screens and checked them in the browser. That check found that moving one step to the front highlighted the whole list, so I asked for a longest-common-subsequence diff (`Planner.moved/2`) to highlight only the step that moved. It also found that "Express.js first, we ship an Express API" was misread because "API" is a skill too.
+- **Commits:**
+- **Looking back:**
+
 ---
 
 Copy the block below once per decision.

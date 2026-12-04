@@ -32,6 +32,14 @@ defmodule LearningPath.Coach do
 
   def change_user_message(attrs \\ %{}), do: Message.user_changeset(%Message{}, attrs)
 
+  @doc "Whether an API key is configured. Without one, every reply comes from the rules."
+  def llm_configured? do
+    case Application.get_env(:learning_path, Anthropic, [])[:api_key] do
+      key when is_binary(key) and key != "" -> true
+      _ -> false
+    end
+  end
+
   def post_user_message(%Profile{id: profile_id}, attrs) do
     %Message{profile_id: profile_id}
     |> Message.user_changeset(attrs)
@@ -42,12 +50,13 @@ defmodule LearningPath.Coach do
   Produces and stores the coach's answer to the latest user message.
 
   Options:
-    * `:offline` – skip the LLM and use the rule-based referee (for demos and tests)
+    * `:offline` – skip the LLM and use the rule-based referee. `true` means a
+      simulated outage; any other value is recorded as the reason.
     * any `LearningPath.LLM.Anthropic` option, passed through
   """
   @spec reply(Profile.t(), keyword()) :: {:ok, Message.t()}
   def reply(%Profile{} = profile, opts \\ []) do
-    {offline?, llm_opts} = Keyword.pop(opts, :offline, false)
+    {offline, llm_opts} = Keyword.pop(opts, :offline, false)
 
     history = list_messages(profile)
     steps = Paths.list_steps(profile)
@@ -64,8 +73,11 @@ defmodule LearningPath.Coach do
             content: "Every step is done, so there is nothing left to reorder. Pick a new goal!"
           }
 
-        offline? ->
+        offline == true ->
           offline_reply(question, todo, graph, :simulated_outage)
+
+        offline ->
+          offline_reply(question, todo, graph, offline)
 
         true ->
           case ask_llm(profile, history, steps, graph, llm_opts) do

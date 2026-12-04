@@ -65,6 +65,44 @@ defmodule LearningPath.Paths.Planner do
   end
 
   @doc """
+  The ids that moved between two orders of the same steps: everything outside
+  their longest common subsequence. Moving one step to the front reports that
+  step, not every step whose index shifted.
+  """
+  @spec moved([integer()], [integer()]) :: MapSet.t(integer())
+  def moved(before, after_order) do
+    kept = before |> lcs(after_order) |> MapSet.new()
+    after_order |> MapSet.new() |> MapSet.difference(kept)
+  end
+
+  defp lcs(a, b) do
+    b_list = Enum.with_index(b)
+    empty_row = List.duplicate([], length(b) + 1)
+
+    a
+    |> Enum.reduce(empty_row, fn x, previous ->
+      Enum.reduce(b_list, {[[]], previous}, fn {y, j}, {row, prev} ->
+        [left | _] = row
+        diagonal = Enum.at(prev, j)
+        up = Enum.at(prev, j + 1)
+
+        best =
+          cond do
+            x == y -> [x | diagonal]
+            length(up) >= length(left) -> up
+            true -> left
+          end
+
+        {[best | row], prev}
+      end)
+      |> elem(0)
+      |> Enum.reverse()
+    end)
+    |> List.last()
+    |> Enum.reverse()
+  end
+
+  @doc """
   Pairs `{skill_id, prerequisite_id}` where a skill is placed before a
   prerequisite that is also in `order`. An empty list means the order is valid.
   """

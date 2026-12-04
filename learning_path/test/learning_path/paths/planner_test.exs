@@ -44,6 +44,12 @@ defmodule LearningPath.Paths.PlannerTest do
     end
   end
 
+  test "moved/2 reports only the steps that changed place" do
+    assert Planner.moved([1, 2, 3, 4], [4, 1, 2, 3]) == MapSet.new([4])
+    assert Planner.moved([1, 2, 3, 4], [1, 2, 3, 4]) == MapSet.new()
+    assert Planner.moved([1, 2, 3, 4], [2, 1, 4, 3]) |> MapSet.size() == 2
+  end
+
   defp permutations([]), do: [[]]
   defp permutations(list), do: for(x <- list, rest <- permutations(list -- [x]), do: [x | rest])
 end

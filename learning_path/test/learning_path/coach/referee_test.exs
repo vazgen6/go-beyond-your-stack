@@ -47,6 +47,11 @@ defmodule LearningPath.Coach.RefereeTest do
       assert %{verdict: :explain, proposal: nil} = Referee.respond("hmm", @todo, @graph)
     end
 
+    test "a move keyword applies to the first skill mentioned" do
+      reply = Referee.respond("Docker first, TypeScript can wait", @todo, @graph)
+      assert reply.proposal == [4, 2, 3]
+    end
+
     test "postponing stops just before the skills that depend on it" do
       reply = Referee.respond("push TypeScript later", [@typescript, @docker, @angular], @graph)
 

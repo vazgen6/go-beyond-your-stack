@@ -77,11 +77,10 @@ defmodule LearningPath.Coach.Referee do
         [a, b | _] = mentioned
         {:move, a, {:after, b}}
 
-      match?([_], mentioned) and
-          lower =~ ~r/\b(first|start with|begin with|earlier|sooner|asap|priorit)/ ->
+      mentioned != [] and lower =~ ~r/\b(first|start with|begin with|earlier|sooner|asap|priorit)/ ->
         {:move, hd(mentioned), :first}
 
-      match?([_], mentioned) and lower =~ ~r/\b(last|later|postpone|defer|at the end)\b/ ->
+      mentioned != [] and lower =~ ~r/\b(last|later|postpone|defer|at the end)\b/ ->
         {:move, hd(mentioned), :last}
 
       mentioned != [] ->
@@ -144,6 +143,18 @@ defmodule LearningPath.Coach.Referee do
       end
 
     verdict <> " " <> position_sentence(skill, current, graph)
+  end
+
+  defp unchanged_reason(skill, :first, current, graph) do
+    case blockers(skill.id, current, graph) do
+      [] ->
+        "#{skill.name} is already first."
+
+      blockers ->
+        "#{skill.name} can't go any earlier: it builds on #{names(blockers, graph)}, " <>
+          "which you haven't finished yet. Do #{pronoun(blockers)} first and " <>
+          "#{skill.name} comes right after."
+    end
   end
 
   defp unchanged_reason(skill, _request, current, graph),

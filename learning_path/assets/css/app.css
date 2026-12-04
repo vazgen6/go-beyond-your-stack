@@ -26,16 +26,16 @@
   default: false;
   prefersdark: true;
   color-scheme: "dark";
-  --color-base-100: oklch(30.33% 0.016 252.42);
-  --color-base-200: oklch(25.26% 0.014 253.1);
-  --color-base-300: oklch(20.15% 0.012 254.09);
-  --color-base-content: oklch(97.807% 0.029 256.847);
-  --color-primary: oklch(58% 0.233 277.117);
-  --color-primary-content: oklch(96% 0.018 272.314);
-  --color-secondary: oklch(58% 0.233 277.117);
-  --color-secondary-content: oklch(96% 0.018 272.314);
-  --color-accent: oklch(60% 0.25 292.717);
-  --color-accent-content: oklch(96% 0.016 293.756);
+  --color-base-100: oklch(22% 0.012 250);
+  --color-base-200: oklch(19% 0.011 250);
+  --color-base-300: oklch(30% 0.013 250);
+  --color-base-content: oklch(93% 0.01 85);
+  --color-primary: oklch(72% 0.1 190);
+  --color-primary-content: oklch(20% 0.03 200);
+  --color-secondary: oklch(70% 0.02 250);
+  --color-secondary-content: oklch(20% 0.01 250);
+  --color-accent: oklch(80% 0.13 75);
+  --color-accent-content: oklch(25% 0.05 60);
   --color-neutral: oklch(37% 0.044 257.287);
   --color-neutral-content: oklch(98% 0.003 247.858);
   --color-info: oklch(58% 0.158 241.966);
@@ -61,16 +61,16 @@
   default: true;
   prefersdark: false;
   color-scheme: "light";
-  --color-base-100: oklch(98% 0 0);
-  --color-base-200: oklch(96% 0.001 286.375);
-  --color-base-300: oklch(92% 0.004 286.32);
-  --color-base-content: oklch(21% 0.006 285.885);
-  --color-primary: oklch(70% 0.213 47.604);
-  --color-primary-content: oklch(98% 0.016 73.684);
-  --color-secondary: oklch(55% 0.027 264.364);
-  --color-secondary-content: oklch(98% 0.002 247.839);
-  --color-accent: oklch(0% 0 0);
-  --color-accent-content: oklch(100% 0 0);
+  --color-base-100: oklch(98.6% 0.005 85);
+  --color-base-200: oklch(96.2% 0.008 85);
+  --color-base-300: oklch(90.5% 0.011 85);
+  --color-base-content: oklch(25% 0.02 255);
+  --color-primary: oklch(48% 0.085 195);
+  --color-primary-content: oklch(98% 0.01 190);
+  --color-secondary: oklch(50% 0.02 255);
+  --color-secondary-content: oklch(98% 0.003 250);
+  --color-accent: oklch(74% 0.14 72);
+  --color-accent-content: oklch(28% 0.06 60);
   --color-neutral: oklch(44% 0.017 285.786);
   --color-neutral-content: oklch(98% 0 0);
   --color-info: oklch(62% 0.214 259.815);
@@ -102,4 +102,17 @@
 /* Make LiveView wrapper divs transparent for layout */
 [data-phx-session], [data-phx-teleported-src] { display: contents }
 
-/* This file is for your main application CSS */
+/* Browser surfaces themed from the palette */
+::selection { background: color-mix(in oklch, var(--color-primary) 25%, transparent); }
+html { caret-color: var(--color-primary); accent-color: var(--color-primary); }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+a { text-underline-offset: 0.2em; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* The coach's newest reply eases in once, from an already-visible state */
+@keyframes settle-in {
+  from { opacity: 0.4; transform: translateY(4px); filter: blur(2px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.coach-reply { animation: settle-in 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+@media (prefers-reduced-motion: reduce) { .coach-reply { animation: none; } }
