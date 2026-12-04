@@ -91,6 +91,42 @@ The first command should list the commits for that decision. The second should s
 - **Commits:**
 - **Looking back:**
 
+### D5. Treat `parent_id` as a prerequisite edge and keep the graph in SQLite
+
+- **When:** day 1
+- **Area:** data
+- **Context:** `skills.json` is a tree of 100 skills with `parent_id` and nothing else. Gap analysis has to start from it, and users must be able to add skills.
+- **Options considered:** load the JSON into a module attribute at compile time; import it into a `skills` table; ask the LLM for prerequisites.
+- **Choice:** an idempotent import into a `skills` table, which also holds custom skills (`custom: true`). Traversal happens in a pure `Skills.Graph` struct built per request. A parent is read as "learn this first".
+- **Why:** a table lets custom skills reference the graph through foreign keys. The pure struct keeps the planning code testable without the database. The prerequisite reading is the only ordering signal the data gives, and it is deterministic, so it can act as the referee for the agent later.
+- **Agent's role:** the agent analysed the graph (no orphans, depth of 3 at most, and no Elixir or Rust in it) and proposed the reading. I agreed.
+- **Commits:**
+- **Looking back:**
+
+### D6. Goals generate stored requirements that the user can edit
+
+- **When:** day 1
+- **Area:** data
+- **Context:** a goal can be a role, a project or a new stack, and the gap must allow skills to be added or removed.
+- **Options considered:** compute the gap on the fly from the goal; let the LLM pick the skills; store the generated requirements with an `origin` and an `excluded` flag.
+- **Choice:** curated roles in code (`Goals.Roles`); a stack goal is one skill plus its ancestors; a project goal uses skills detected in its description by a word-boundary matcher. Requirements are stored with `origin` (goal, prerequisite or manual), and a removed generated requirement is flagged excluded rather than deleted.
+- **Why:** the user's edits survive a goal change, and the gap page can explain why each skill is there. Detection works without an LLM; an LLM-based detector can come later as an extension.
+- **Agent's role:** the agent drafted the role templates and a test that checks every role skill exists in the graph.
+- **Commits:**
+- **Looking back:**
+
+### D7. One step per skill, checklists, and a sync that never loses progress
+
+- **When:** day 1
+- **Area:** architecture
+- **Context:** the progress check has to say when a step is done, what comes next, and what happens when the path changes.
+- **Options considered:** regenerate the path from scratch on every change; one step per skill level; one step per skill with a checklist, reconciled by a sync.
+- **Choice:** one step per missing skill, with 2–4 checkpoints. A step is done when every checkpoint is ticked, and completing it raises the skill in the profile. `Paths.sync/1` keeps done steps, keeps the user's order, adds new gaps after their prerequisites, marks steps the profile now covers as done, and records each change as a path event. The ordering is a topological sort in which a skill wanted early pulls its prerequisites forward.
+- **Why:** "what happens if the path changes" gets a concrete answer you can see on screen (the event log) and test. Regenerating from scratch would wipe the order the user negotiated with the agent.
+- **Agent's role:** the agent wrote the planner and its exhaustive permutation test. I chose per-skill steps over per-level ones to keep the demo readable.
+- **Commits:**
+- **Looking back:**
+
 ---
 
 Copy the block below once per decision.

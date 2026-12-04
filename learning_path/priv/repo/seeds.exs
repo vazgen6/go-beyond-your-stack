@@ -1,11 +1,5 @@
-# Script for populating the database. You can run it as:
+# Loads the skill graph from priv/skills.json. Safe to run more than once:
 #
 #     mix run priv/repo/seeds.exs
-#
-# Inside the script, you can read and write to any of your
-# repositories directly:
-#
-#     LearningPath.Repo.insert!(%LearningPath.SomeSchema{})
-#
-# We recommend using the bang functions (`insert!`, `update!`
-# and so on) as they will fail if something goes wrong.
+{count, _} = LearningPath.Skills.import_graph()
+IO.puts("Imported #{count} skills into the graph")
