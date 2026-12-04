@@ -35,13 +35,63 @@ The first command should list the commits for that decision. The second should s
 
 | | |
 |---|---|
-| Stack you built in | |
-| Interface (API, CLI, UI, other) | |
-| Coding agent(s) and model(s) | |
-| LLM used in the agent feature | |
+| Stack you built in | Elixir (Phoenix LiveView, Ecto, SQLite) |
+| Interface (API, CLI, UI, other) | UI (Phoenix LiveView) |
+| Coding agent(s) and model(s) | Cursor agent (Claude Opus) |
+| LLM used in the agent feature | Anthropic API (Claude) |
 | Extensions built, if any | |
 
 ## Decisions
+
+### D1. Build in Elixir with Phoenix LiveView
+
+- **When:** day 1
+- **Area:** architecture
+- **Context:** the stacks on offer were Rust and Elixir. The demo has to show five capabilities on screen, and one of them relies on LLM calls that can fail.
+- **Options considered:** Rust with Axum, a JSON API and a thin HTML UI; Elixir with Phoenix LiveView and a server-rendered, stateful UI.
+- **Choice:** Elixir, Phoenix LiveView, Ecto and SQLite.
+- **Why:** LiveView gives an interactive UI without a separate frontend. OTP (supervised tasks, timeouts) suits LLM calls that can be slow or fail. SQLite keeps local setup to a single command. Trade-off: OTP and the functional style are the furthest from my habits, so I'll lean on the agent more.
+- **Agent's role:** the agent laid out what each stack would look like. I made the choice.
+- **Commits:**
+- **Looking back:**
+
+### D2. The agent feature argues about the order of the steps
+
+- **When:** day 1
+- **Area:** agent setup
+- **Context:** the agent feature has to change the experience in a visible way and keep working when the LLM call fails.
+- **Options considered:** "what to skip" based on skills you already have; an agent that argues with you about the order of the steps; 20-minute sessions that rebalance after a missed day.
+- **Choice:** a chat on the learning path where you propose a reorder. The agent pushes back or agrees, and an agreed reorder is applied to the path.
+- **Why:** it turns the path from a static list into something you negotiate, which comes across well in a demo. The prerequisite order from the skill graph is a deterministic baseline the agent argues from. If the LLM fails, the path stays valid and the app explains the rule-based ordering itself.
+- **Agent's role:** the agent proposed the options from the brief. I picked this one.
+- **Commits:**
+- **Looking back:**
+
+### D3. Use the Anthropic API, with a rule-based fallback
+
+- **When:** day 1
+- **Area:** agent setup
+- **Context:** I needed an LLM provider, and the judges test what happens when a call fails.
+- **Options considered:** Anthropic, OpenAI, a local Ollama model, several providers behind an environment variable.
+- **Choice:** Anthropic, with the key read from `ANTHROPIC_API_KEY` at runtime and never stored. Every LLM call has a deterministic fallback.
+- **Why:** one provider keeps the client small and idiomatic. The fallback keeps every capability working without a key.
+- **Agent's role:** I chose the provider. The agent will implement the client and the fallback.
+- **Commits:**
+- **Looking back:**
+
+### D4. Keep the kit's history and build the app in a subfolder
+
+- **When:** day 1
+- **Area:** tooling
+- **Context:** the kit says to build in your own repository, separate from the kit repo.
+- **Options considered:** a new folder with a fresh `git init`; wiping the history in this folder; building in a subfolder of this clone and pointing `origin` at my own public repo.
+- **Choice:** build the Phoenix app in `learning_path/` inside this clone, keep the kit commits, and change the remote to my own repo before pushing.
+- **Why:** the kit files stay next to the code, and no history gets rewritten. Trade-off: the kit's commits appear in my log before kick-off. My own commits all come after kick-off.
+- **Agent's role:** I chose this. The agent will scaffold the app into the subfolder.
+- **Commits:**
+- **Looking back:**
+
+---
 
 Copy the block below once per decision.
 
