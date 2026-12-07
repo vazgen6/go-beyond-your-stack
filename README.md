@@ -4,7 +4,7 @@ A service that takes a developer's current skills and a goal (a role, a project 
 
 **Stack:** Elixir 1.20 / OTP 29, Phoenix 1.8 with LiveView, Ecto with SQLite, `Req` for the Anthropic API.
 
-Built for the "Go beyond your stack" challenge; the brief is in [`docs/CHALLENGE.md`](docs/CHALLENGE.md) and the decision log in [`.worklog/README.md`](.worklog/README.md).
+Built for the "Go beyond your stack" challenge. The decision log is in [`.worklog/README.md`](.worklog/README.md).
 
 ## Run it locally
 
@@ -33,7 +33,7 @@ Tests: `mix test` runs 58 tests and never calls the network; the API is stubbed 
 | Capability | Where | How |
 |---|---|---|
 | Skill profile | *Skills & goal* tab | Skills with level (1–5) and years, years of experience, and a goal: a curated role, a single stack, or a free-text project. Custom skills can be added to the graph. |
-| Gap analysis | *Gap* tab | Starts from `skills.json`: goal skills plus their ancestors (a parent is learned first). Shows what's missing, what's already covered and skipped, and what you removed. Skills can be added (their prerequisites come along) or removed (the removal survives goal changes). |
+| Gap analysis | *Gap* tab | Starts from the skill graph (`learning_path/priv/skills.json`): goal skills plus their ancestors (a parent is learned first). Shows what's missing, what's already covered and skipped, and what you removed. Skills can be added (their prerequisites come along) or removed (the removal survives goal changes). |
 | Learning path | *Path & coach* tab | One step per missing skill, ordered so prerequisites come first, each with 2–4 checkpoints. |
 | Progress check | *Path & coach* tab | Ticking the last checkpoint completes the step, raises the skill in your profile, and names the next step. When the goal or the profile changes, the path is re-synced: completed steps are kept, your agreed order is kept, and the change is logged in *Path history*. |
 | Agent feature | Coach panel | Argue about the order ("Docker before TypeScript", "Kubernetes first", "why Redis?"). Claude replies with a verdict (agrees, pushes back, compromise or explains) and may propose an order, which you apply or dismiss. |

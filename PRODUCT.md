@@ -25,7 +25,7 @@ The path is negotiable. An agent argues with the developer about the order of th
 
 ## Capabilities and Constraints
 
-- Skill graph: 100 skills from `skills.json` in a parent/child tree; parent means "learn first". Users can add custom skills.
+- Skill graph: 100 skills from `learning_path/priv/skills.json` in a parent/child tree; parent means "learn first". Users can add custom skills.
 - Goals: a curated role, a single stack (one skill), or a free-text project description.
 - Gap analysis lists missing, already-covered and removed skills. Skills can be added to or removed from the goal.
 - Path: one step per missing skill, each with 2–4 checkpoints. A step is done when all its checkpoints are ticked. Path changes are logged.
